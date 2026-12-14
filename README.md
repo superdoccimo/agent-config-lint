@@ -142,13 +142,33 @@ agent-config-lint --workspace /path/to/workspace --rules old-rules.json --migrat
 
 ## pre-commit
 
+The generated local hook runs from the target Git repository root and expects
+`rules/openclaw.json` there. `--init-precommit` creates only the YAML config;
+it does not copy rules or use a custom `--rules` argument to set the hook path.
+Install `agent-config-lint` first and make sure it is on the PATH used by Git
+when the hook runs.
+
+From the target repository root, copy the OpenClaw rule pack only if that
+path is unused. Replace the example source path with your linter checkout:
+
+```bash
+mkdir -p rules
+if [ ! -e rules/openclaw.json ] && [ ! -L rules/openclaw.json ]; then
+  cp "/path/to/agent-config-lint/rules/openclaw.json" rules/openclaw.json
+fi
+```
+
+If you keep a rule pack at another path, edit the hook's `entry` in
+`.pre-commit-config.yaml` to use it. If you already have that YAML file, add
+the local hook to it rather than overwriting your existing hooks.
+
 ```bash
 agent-config-lint --workspace . --init-precommit
 pip install pre-commit && pre-commit install
 pre-commit run agent-config-lint --all-files
 ```
 
-Overwrite an existing config if needed:
+Only if you intend to replace the entire existing config:
 ```bash
 agent-config-lint --workspace . --init-precommit --force-precommit
 ```
